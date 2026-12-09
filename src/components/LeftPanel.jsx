@@ -9,7 +9,8 @@ const iconByCategory = { container: Box, networking: Network, security: ShieldCh
 export default function LeftPanel({ width = 264, onAddNode, onDragNode }) {
   const [q, setQ] = useState('')
   const searchInput = useRef(null)
-  const [closed, setClosed] = useState({})
+  // Categories start collapsed; a search still shows every match.
+  const [expanded, setExpanded] = useState({})
   const filtered = useMemo(() => Object.entries(CATEGORIES).map(([key, category]) => ({
     key,
     category,
@@ -37,11 +38,11 @@ export default function LeftPanel({ width = 264, onAddNode, onDragNode }) {
 
       <div className="flex-1 overflow-y-auto px-2 pb-3">
         {filtered.map(({ key, category, items }) => {
-          const open = q ? true : !closed[key]
+          const open = q ? true : Boolean(expanded[key])
           const Icon = iconByCategory[key] || Box
           return (
             <section key={key} className="mb-1">
-              <button onClick={() => setClosed((state) => ({ ...state, [key]: !state[key] }))} aria-expanded={open} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] font-medium hover:bg-white/5">
+              <button onClick={() => setExpanded((state) => ({ ...state, [key]: !state[key] }))} aria-expanded={open} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] font-medium hover:bg-white/5">
                 <ChevronRight size={13} className="text-[#5f5f6b] transition-transform" style={{ transform: open ? 'rotate(90deg)' : 'none' }} />
                 <Icon size={14} color={category.color} />
                 <span className="flex-1">{category.label}</span>

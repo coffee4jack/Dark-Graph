@@ -25,7 +25,8 @@ function ActivityLog({ entries }) {
 }
 
 const tabs = ['Terraform', 'Security', 'Activity']
-const MIN_HEIGHT = 36
+export const MIN_HEIGHT = 36
+export const OPEN_HEIGHT = 260
 const MAX_HEIGHT = 560
 
 function Line({ text }) {
@@ -74,14 +75,14 @@ export default function BottomPanel({ height, setHeight, tab, setTab, nodes, iss
         <GripHorizontal size={16} className="rounded bg-[#18181d] text-[#777783] group-hover:text-violet-200" />
       </button>
       <div className="flex h-9 shrink-0 items-center gap-1 px-2 pt-1">
-        {tabs.map((item) => <button key={item} onClick={() => setTab(item)} className={`relative rounded-md px-3 py-1 text-[12px] transition-colors ${tab === item && open ? 'text-white' : 'text-[#9a9aa6] hover:text-white'}`}>
+        {tabs.map((item) => <button key={item} onClick={() => { setTab(item); if (!open) setHeight(OPEN_HEIGHT) }} className={`relative rounded-md px-3 py-1 text-[12px] transition-colors ${tab === item && open ? 'text-white' : 'text-[#9a9aa6] hover:text-white'}`}>
           {item}{item === 'Security' && <span className="font-code ml-1.5 rounded bg-amber-400/15 px-1 text-[10px] text-amber-300">{issues.length}</span>}
           {item === 'Activity' && counts.error + counts.warn > 0 && <span className={`font-code ml-1.5 rounded px-1 text-[10px] ${counts.error ? 'bg-rose-400/15 text-rose-300' : 'bg-amber-400/15 text-amber-300'}`}>{counts.error + counts.warn}</span>}
           {tab === item && open && <motion.span layoutId="tab-line" className="absolute inset-x-2 -bottom-[1px] h-[2px] rounded bg-[#8b7cf6]" />}
         </button>)}
         <div className="flex-1" />
         <button aria-label={copied ? 'Copied' : 'Copy Terraform'} onClick={copyCode} className="rounded-md p-1.5 text-[#9a9aa6] hover:bg-white/10 hover:text-white"><Copy size={14} /><span className="sr-only">{copied ? 'Copied' : 'Copy'}</span></button>
-        <button aria-label={open ? 'Collapse panel' : 'Expand panel'} onClick={() => setHeight(open ? MIN_HEIGHT : 260)} className="rounded-md p-1.5 text-[#9a9aa6] hover:bg-white/10 hover:text-white"><ChevronUp size={15} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} /></button>
+        <button aria-label={open ? 'Collapse panel' : 'Expand panel'} onClick={() => setHeight(open ? MIN_HEIGHT : OPEN_HEIGHT)} className="rounded-md p-1.5 text-[#9a9aa6] hover:bg-white/10 hover:text-white"><ChevronUp size={15} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} /></button>
       </div>
       {open && <div className="font-code min-h-0 flex-1 overflow-auto px-4 pb-3 pt-1 text-[11.5px] leading-[1.65]">
         {tab === 'Terraform' && terraformSample.split('\n').map((line, index) => <div key={index} className="flex"><span className="w-8 shrink-0 select-none pr-3 text-right text-[#3d3d46]">{index + 1}</span><pre className="whitespace-pre text-[#d6d6de]"><Line text={line} /></pre></div>)}
